@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#263d35">
+  <meta name="description" content="BINGKAI FAMILY - Admin Dashboard untuk mengelola album foto & generasi keluarga.">
+
+  <title>Admin Dashboard - BINGKAI FAMILY</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="icon" href="assets/icon-192.png">
+</head>
+<body>
+
+<header class="header">
+  <a href="index.html" class="brand">
+    <span class="brand-icon">🌳</span>
+    <span>
+      <strong>BINGKAI FAMILY</strong>
+      <small>Admin Dashboard</small>
+    </span>
+  </a>
+
+  <button
+    class="menu-toggle"
+    id="menuToggle"
+    type="button"
+    aria-label="Buka menu"
+    aria-expanded="false"
+    aria-controls="navigation">
+
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <nav class="navigation" id="navigation">
+    <a href="index.html">Beranda</a>
+    <a href="index.html#album">Album</a>
+    <a href="index.html#fitur">Fitur</a>
+    <span class="admin-user" id="adminUser" hidden></span>
+    <button type="button" id="btnLogout" class="admin-link">Keluar</button>
+  </nav>
+</header>
+
+<main class="admin-main">
+
+  <div class="dashboard-header">
+    <span class="section-label">DASHBOARD</span>
+    <h2>Kelola Keluarga</h2>
+    <p>Upload foto keluarga & kelola data generasi.</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="dashboard-tabs">
+    <button type="button" class="tab-btn active" data-tab="album">
+      📸 Album Foto
+    </button>
+    <button type="button" class="tab-btn" data-tab="generasi">
+      🌳 Generasi
+    </button>
+    <button type="button" class="tab-btn" data-tab="kalender">
+      📅 Kalender
+    </button>
+    <button type="button" class="tab-btn" data-tab="sejarah">
+      📖 Sejarah
+    </button>
+    <button type="button" class="tab-btn" data-tab="akun">
+      ⚙️ Akun
+    </button>
+  </div>
+
+  <!-- =================== ALBUM TAB =================== -->
+  <div class="tab-content active" id="tab-album">
+
+    <div class="upload-card">
+      <h3>Tambah Foto Baru</h3>
+
+      <form id="uploadForm">
+
+        <div
+          class="drop-zone"
+          id="dropZone"
+          tabindex="0"
+          role="button"
+          aria-label="Pilih atau seret foto ke sini">
+          <div class="drop-zone-icon">📸</div>
+          <div class="drop-zone-text">
+            <strong>Klik untuk memilih foto</strong>
+            <small>atau seret & lepas foto ke sini</small>
+          </div>
+          <small class="drop-zone-hint">Format: JPG, PNG, GIF, WEBP — maks 10 MB (akan dikompres otomatis ke &lt;400 KB)</small>
+          <input
+            type="file"
+            id="fileInput"
+            accept="image/*"
+            hidden
+            multiple>
+        </div>
+
+        <div class="file-preview" id="filePreview" hidden></div>
+
+        <label class="caption-field">
+          <span>Caption / Keterangan</span>
+          <input
+            type="text"
+            id="photoCaption"
+            placeholder="Contoh: Liburan keluarga di Batam, 2026"
+            maxlength="120">
+        </label>
+
+        <div class="upload-progress" id="uploadProgress" hidden>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <small id="progressText">Mengunggah... 0%</small>
+        </div>
+
+        <button type="submit" class="btn-primary btn-block" id="btnUpload" disabled>
+          Unggah Foto
+        </button>
+
+        <div class="upload-status" id="uploadStatus" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <div class="photo-list-card">
+      <div class="photo-list-header">
+        <h3>Foto Terupload</h3>
+        <button type="button" id="btnRefresh" class="btn-secondary btn-small">Muat Ulang</button>
+      </div>
+
+      <div class="photo-grid" id="photoGrid">
+        <div class="photo-empty">Memuat foto...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- =================== GENERASI TAB =================== -->
+  <div class="tab-content" id="tab-generasi" hidden>
+
+    <!-- LIST VIEW -->
+    <div class="gen-list-container" id="genListContainer">
+      <div class="gen-list-header">
+        <h3>Daftar Generasi</h3>
+        <button type="button" id="btnAddGen" class="btn-primary btn-small">
+          + Tambah Generasi
+        </button>
+      </div>
+
+      <div class="gen-list" id="genList">
+        <div class="gen-empty">Memuat generasi...</div>
+      </div>
+    </div>
+
+    <!-- FORM VIEW -->
+    <div class="gen-form-container" id="genFormContainer" hidden>
+      <div class="gen-list-header">
+        <h3 id="genFormTitle">Tambah Generasi Baru</h3>
+        <button type="button" id="btnCancelGen" class="btn-secondary btn-small">
+          ← Kembali ke Daftar
+        </button>
+      </div>
+
+      <form id="genForm" class="gen-form">
+
+        <div class="form-grid">
+          <label>
+            <span>ID Generasi *</span>
+            <input
+              type="text"
+              id="genId"
+              placeholder="gen1"
+              required
+              pattern="[a-zA-Z0-9\-]+">
+            <small>URL: <code>generasi.html?id=<strong>ID</strong></code></small>
+          </label>
+
+          <label>
+            <span>Judul *</span>
+            <input type="text" id="genTitle" placeholder="Generasi 1" required>
+          </label>
+
+          <label>
+            <span>Subtitle</span>
+            <input type="text" id="genSubtitle" placeholder="Pendiri Keluarga">
+          </label>
+
+          <label>
+            <span>Periode</span>
+            <input type="text" id="genPeriod" placeholder="1920 - 1980">
+          </label>
+
+          <label>
+            <span>Urutan</span>
+            <input type="number" id="genOrder" placeholder="1" min="1">
+            <small>1, 2, 3... untuk urutan tampil</small>
+          </label>
+
+          <label>
+            <span>Pengarang Quote</span>
+            <input type="text" id="genQuoteAuthor" placeholder="Kakek">
+          </label>
+        </div>
+
+        <label class="full-width">
+          <span>Quote</span>
+          <input type="text" id="genQuote" placeholder="Keluarga adalah akar yang menumbuhkan generasi.">
+        </label>
+
+        <label class="full-width">
+          <span>Cerita Generasi</span>
+          <textarea id="genStory" rows="5" placeholder="Kakek dan Nenek adalah awal mula keluarga besar kami..."></textarea>
+        </label>
+
+        <!-- MEMBERS -->
+        <div class="sub-form-section">
+          <div class="sub-form-header">
+            <h4>Anggota Generasi</h4>
+            <button type="button" id="btnAddMember" class="btn-secondary btn-small">
+              + Tambah Anggota
+            </button>
+          </div>
+          <div id="genMembersContainer" class="sub-form-list"></div>
+        </div>
+
+        <!-- MILESTONES -->
+        <div class="sub-form-section">
+          <div class="sub-form-header">
+            <h4>Linimasa (Milestone)</h4>
+            <button type="button" id="btnAddMilestone" class="btn-secondary btn-small">
+              + Tambah Milestone
+            </button>
+          </div>
+          <div id="genMilestonesContainer" class="sub-form-list"></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="btnCancelGen2" class="btn-secondary">Batal</button>
+          <button type="submit" id="btnSaveGen" class="btn-primary">
+            Simpan Generasi
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- =================== KALENDER TAB =================== -->
+  <div class="tab-content" id="tab-kalender" hidden>
+
+    <div class="gen-list-container">
+      <div class="gen-list-header">
+        <h3>Daftar Acara</h3>
+        <button type="button" id="btnAddEvent" class="btn-primary btn-small">
+          + Tambah Acara
+        </button>
+      </div>
+
+      <div class="gen-list" id="eventList">
+        <div class="gen-empty">Memuat acara...</div>
+      </div>
+    </div>
+
+    <div class="gen-form-container" id="eventFormContainer" hidden>
+      <div class="gen-list-header">
+        <h3 id="eventFormTitle">Tambah Acara Baru</h3>
+        <button type="button" id="btnCancelEvent" class="btn-secondary btn-small">
+          ← Kembali ke Daftar
+        </button>
+      </div>
+
+      <form id="eventForm" class="gen-form">
+        <div class="form-grid">
+          <label>
+            <span>Tanggal *</span>
+            <input type="date" id="eventDate" required>
+            <small>Format otomatis: YYYY-MM-DD</small>
+          </label>
+          <label>
+            <span>Tipe Acara</span>
+            <select id="eventType">
+              <option value="birthday">🎂 Ulang Tahun</option>
+              <option value="anniversary">💍 Anniversary</option>
+              <option value="reunion">👨‍👩‍👧‍👦 Reuni</option>
+              <option value="other">📅 Acara Lain</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="full-width">
+          <span>Judul *</span>
+          <input type="text" id="eventTitle" placeholder="Contoh: Reuni Keluarga Besar 2026" required>
+        </label>
+
+        <label class="full-width">
+          <span>Deskripsi</span>
+          <textarea id="eventDesc" rows="3" placeholder="Detail acara..."></textarea>
+        </label>
+
+        <label class="full-width">
+          <span><input type="checkbox" id="eventYearly"> Ulang setiap tahun</span>
+          <small>Centang untuk acara tahunan (ulang tahun, anniversary)</small>
+        </label>
+
+        <div class="form-actions">
+          <button type="button" id="btnCancelEvent2" class="btn-secondary">Batal</button>
+          <button type="submit" id="btnSaveEvent" class="btn-primary">
+            Simpan Acara
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- =================== SEJARAH TAB =================== -->
+  <div class="tab-content" id="tab-sejarah" hidden>
+
+    <div class="gen-list-container">
+      <div class="gen-list-header">
+        <h3>Daftar Artikel</h3>
+        <button type="button" id="btnAddArticle" class="btn-primary btn-small">
+          + Tambah Artikel
+        </button>
+      </div>
+
+      <div class="gen-list" id="articleList">
+        <div class="gen-empty">Memuat artikel...</div>
+      </div>
+    </div>
+
+    <div class="gen-form-container" id="articleFormContainer" hidden>
+      <div class="gen-list-header">
+        <h3 id="articleFormTitle">Tambah Artikel Baru</h3>
+        <button type="button" id="btnCancelArticle" class="btn-secondary btn-small">
+          ← Kembali ke Daftar
+        </button>
+      </div>
+
+      <form id="articleForm" class="gen-form">
+        <div class="form-grid">
+          <label>
+            <span>Judul *</span>
+            <input type="text" id="articleTitle" placeholder="Asal-Usul Keluarga" required>
+          </label>
+          <label>
+            <span>Kategori</span>
+            <select id="articleCategory">
+              <option value="asal-usul">Asal-Usul</option>
+              <option value="migrasi">Migrasi</option>
+              <option value="tradisi">Tradisi</option>
+              <option value="nilai">Nilai Keluarga</option>
+              <option value="lainnya">Lainnya</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="full-width">
+          <span>Ringkasan (Excerpt)</span>
+          <input type="text" id="articleExcerpt" placeholder="Satu kalimat singkat tentang artikel ini" maxlength="200">
+        </label>
+
+        <label class="full-width">
+          <span>Isi Artikel *</span>
+          <textarea id="articleBody" rows="10" placeholder="Tulis artikel lengkap di sini..." required></textarea>
+          <small>Pisahkan paragraf dengan baris kosong (Enter 2x)</small>
+        </label>
+
+        <div class="form-actions">
+          <button type="button" id="btnCancelArticle2" class="btn-secondary">Batal</button>
+          <button type="submit" id="btnSaveArticle" class="btn-primary">
+            Simpan Artikel
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- =================== AKUN TAB =================== -->
+  <div class="tab-content" id="tab-akun" hidden>
+
+    <!-- Info Akun -->
+    <div class="gen-list-container">
+      <div class="gen-list-header">
+        <h3>Informasi Akun Admin</h3>
+      </div>
+      <div class="account-info">
+        <div class="account-info-row">
+          <span class="account-label">Email saat ini:</span>
+          <strong id="currentEmail">—</strong>
+        </div>
+        <div class="account-info-row">
+          <span class="account-label">User ID:</span>
+          <small id="currentUid">—</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ubah Password -->
+    <div class="gen-form-container">
+      <div class="gen-list-header">
+        <h3>🔑 Ubah Password Admin</h3>
+      </div>
+      <form id="changePasswordForm" class="gen-form">
+        <label class="full-width">
+          <span>Password Saat Ini *</span>
+          <input type="password" id="passCurrentPassword" placeholder="Masukkan password saat ini" required autocomplete="current-password">
+          <small>Wajib untuk keamanan — verifikasi bahwa kamu pemilik akun</small>
+        </label>
+        <label class="full-width">
+          <span>Password Baru *</span>
+          <input type="password" id="newPassword" placeholder="Minimal 6 karakter" required minlength="6" autocomplete="new-password">
+        </label>
+        <label class="full-width">
+          <span>Konfirmasi Password Baru *</span>
+          <input type="password" id="confirmNewPassword" placeholder="Ulangi password baru" required minlength="6" autocomplete="new-password">
+        </label>
+        <div class="form-actions">
+          <button type="submit" id="btnChangePassword" class="btn-primary">Ubah Password</button>
+        </div>
+        <div class="upload-status" id="passwordChangeStatus" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <!-- Info Keamanan -->
+    <div class="gen-list-container">
+      <div class="gen-list-header">
+        <h3>🔒 Informasi Keamanan</h3>
+      </div>
+      <div class="account-info">
+        <p style="font-size: 13px; color: var(--text); line-height: 1.7; margin-bottom: 10px;">
+          <strong>Cara ubah email:</strong>
+        </p>
+        <ol style="font-size: 12px; color: var(--muted); line-height: 1.8; padding-left: 20px;">
+          <li>Masukkan password saat ini + email baru → klik "Ubah Email"</li>
+          <li>Firebase kirim <strong>email verifikasi</strong> ke alamat email baru</li>
+          <li>Buka inbox email baru, klik link verifikasi di email tersebut</li>
+          <li>Email berubah. Login berikutnya pakai email baru + password yang sama</li>
+        </ol>
+        <p style="font-size: 13px; color: var(--text); line-height: 1.7; margin: 15px 0 10px;">
+          <strong>Cara ubah password:</strong>
+        </p>
+        <ul style="font-size: 12px; color: var(--muted); line-height: 1.8; padding-left: 20px;">
+          <li>Masukkan password saat ini + password baru + konfirmasi → klik "Ubah Password"</li>
+          <li>Password langsung berubah. Login berikutnya pakai password baru.</li>
+          <li>Password minimal <strong>6 karakter</strong>.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--muted); line-height: 1.6; margin-top: 12px;">
+          💡 <strong>Kalau lupa password dan tidak bisa login</strong>: reset via Firebase Console → Authentication → Users → klik user → Reset password.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="footer">
+  <strong>BINGKAI FAMILY</strong>
+  <p>Satu Keluarga, Sejuta Kenangan.</p>
+  <small id="footerYear">© 2026 BINGKAI FAMILY. All Rights Reserved.</small>
+</footer>
+
+<script src="script.js"></script>
+<script type="module" src="admin.js"></script>
+
+</body>
+</html>
