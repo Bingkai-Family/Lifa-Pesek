@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.welcometobatam.twa",
+        "sha256_cert_fingerprints": ["33:CE:A3:F5:7B:C7:43:B4:FB:E1:A7:58:4D:4A:FD:E2:77:83:4F:FA:EA:35:62:0F:33:D9:C7:B5:D5:53:34:51"]
+      }
+    }]
