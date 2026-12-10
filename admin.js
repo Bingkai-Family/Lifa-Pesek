@@ -1529,3 +1529,83 @@ function friendlyAuthError(code) {
 }
 
 console.log("BINGKAI FAMILY Dashboard: modul akun siap.");
+
+/* ==========================================================
+   IKON APLIKASI (Favicon & Ikon Install PWA)
+   ----------------------------------------------------------
+   Admin pilih 1 gambar -> otomatis dibuat versi 192px & 512px
+   (PNG, dipotong persegi dari tengah) -> disimpan base64 ke
+   Realtime Database node "appIcon".
+   ========================================================== */
+
+const appIconInput   = document.getElementById("appIconInput");
+const appIconForm    = document.getElementById("appIconForm");
+const appIconImg     = document.getElementById("appIconImg");
+const appIconPreview = document.getElementById("appIconPreview");
+const appIconStatus  = document.getElementById("appIconStatus");
+const btnSaveIcon    = document.getElementById("btnSaveIcon");
+
+let appIconFile = null;
+
+function setAppIconStatus(msg, type) {
+  if (!appIconStatus) return;
+  appIconStatus.textContent = msg;
+  appIconStatus.className = "upload-status" + (type ? " " + type : "");
+}
+
+// Potong gambar jadi persegi (dari tengah) lalu jadikan PNG data-URL
+function makeIconDataUrl(file, size) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        const sx = (img.naturalWidth - side) / 2;
+        const sy = (img.naturalHeight - side) / 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL("image/png"));
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        reject(err);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Gambar tidak bisa dibaca"));
+    };
+    img.src = url;
+  });
+}
+
+// Tampilkan ikon yang sudah tersimpan saat dashboard dibuka
+async function loadCurrentIcon() {
+  try {
+    const snap = await get(ref(db, "appIcon"));
+    if (snap.exists()) {
+      const val = snap.val();
+      if (val && val["192"]) {
+        appIconImg.src = val["192"];
+        appIconPreview.hidden = false;
+      }
+    }
+  } catch (err) {
+    console.warn("[AppIcon] Gagal memuat ikon tersimpan:", err);
+  }
+}
+
+// Pengaman: kalau kartu ikon belum ada di admin.html, lewati saja
+if (appIconForm && appIconInput && btnSaveIcon) {
+
+  appIconInput.addEventListener("change", () => {
+    appIconFile = appIconInput.files && appIconInput.files[0] ? appIconInput.files[0] : null;
+    if (!appIconFile) {
+      btnSaveIcon.disabled = true;
+      app
