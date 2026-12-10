@@ -374,7 +374,7 @@ a {
 
 /* Nama suami & istri - font script khusus */
 .welcome-section .family-names {
-  font-family: "Dancing Script", cursive;
+  font-family: "Playfair Display", cursive;
   font-size: clamp(32px, 6vw, 46px);
   color: var(--green);
   margin: 4px 0 18px;
