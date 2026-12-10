@@ -353,3 +353,103 @@ if ("serviceWorker" in navigator) {
 
   console.log("[Share] Share button siap");
 })();
+
+/* ==========================================================
+   IKON DINAMIS - Favicon & Manifest PWA dari Database
+   ----------------------------------------------------------
+   1. Pasang instan dari cache localStorage (tanpa fetch besar)
+   2. Cek versi terbaru via "appIcon/meta.json" (kecil, hemat kuota)
+   3. Terapkan ke: favicon tab, apple-touch-icon (iOS),
+      dan manifest dinamis -> install BARU langsung dapat ikon baru
+   Catatan: HP yang SUDAH terinstall tetap memakai ikon lama
+   sampai di-install ulang / Android menyegarkan WebAPK-nya.
+   ========================================================== */
+
+(function () {
+  // Kalau suatu hari ganti project Firebase, ganti URL ini
+  var DB_BASE = "https://family-lifa-pesek-default-rtdb.asia-southeast1.firebasedatabase.app";
+  var CACHE_KEY = "bfAppIconCache";
+
+  function applyDynamicIcon(i192, i512) {
+    // Favicon tab browser
+    var fav = document.querySelector('link[rel="icon"]');
+    if (!fav) {
+      fav = document.createElement("link");
+      fav.rel = "icon";
+      document.head.appendChild(fav);
+    }
+    fav.href = i192;
+
+    // Ikon home screen iOS (sebisanya - iOS punya batasan sendiri)
+    var apple = document.querySelector('link[rel="apple-touch-icon"]');
+    if (!apple) {
+      apple = document.createElement("link");
+      apple.rel = "apple-touch-icon";
+      document.head.appendChild(apple);
+    }
+    apple.href = i192;
+
+    // Manifest dinamis: install BARU langsung dapat ikon baru.
+    // start_url & scope ABSOLUT, tanpa "id" - supaya identitas
+    // aplikasi yang sudah terinstall tidak berubah/dobel.
+    var baseDir = location.origin + location.pathname.replace(/[^/]*$/, "");
+    var manifest = {
+      name: "BINGKAI FAMILY",
+      short_name: "Bingkai Family",
+      description: "Satu Keluarga, Sejuta Kenangan.",
+      start_url: baseDir,
+      scope: baseDir,
+      display: "standalone",
+      orientation: "portrait",
+      background_color: "#faf8f1",
+      theme_color: "#263d35",
+      lang: "id",
+      categories: ["lifestyle", "social"],
+      icons: [
+        { src: i192, sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: i192, sizes: "192x192", type: "image/png", purpose: "maskable" },
+        { src: i512, sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: i512, sizes: "512x512", type: "image/png", purpose: "maskable" }
+      ]
+    };
+
+    var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    var mLink = document.querySelector('link[rel="manifest"]');
+    if (!mLink) {
+      mLink = document.createElement("link");
+      mLink.rel = "manifest";
+      document.head.appendChild(mLink);
+    }
+    mLink.href = URL.createObjectURL(blob);
+    console.log("[AppIcon] Favicon & manifest dinamis dipasang");
+  }
+
+  async function checkLatest() {
+    var metaRes = await fetch(DB_BASE + "/appIcon/meta.json");
+    var meta = await metaRes.json();
+    if (!meta || !meta.v) return;
+
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
+    if (cached && cached.v === meta.v) return;
+
+    var fullRes = await fetch(DB_BASE + "/appIcon.json");
+    var full = await fullRes.json();
+    if (full && full["192"] && full["512"]) {
+      var payload = { v: meta.v, i192: full["192"], i512: full["512"] };
+      localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+      applyDynamicIcon(payload.i192, payload.i512);
+    }
+  }
+
+  // 1) Instan dari cache (favicon langsung pas, tanpa menunggu jaringan)
+  try {
+    var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+    if (cached && cached.i192 && cached.i512) applyDynamicIcon(cached.i192, cached.i512);
+  } catch (e) {}
+
+  // 2) Cek pembaruan di belakang (gagal = diam saja)
+  checkLatest().catch(function (err) {
+    console.warn("[AppIcon] Cek ikon dilewati:", err && err.message ? err.message : err);
+  });
+})();
