@@ -49,9 +49,20 @@ a {
   justify-content: space-between;
   align-items: center;
   padding: 15px 7%;
-  background: rgba(250,248,241,.96);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 2px 15px rgba(0,0,0,.05);
+
+  /* Header animasi 3 warna aplikasi:
+     hijau tua -> sage -> emas, muncul & tenggelam bergantian */
+  background: linear-gradient(115deg,
+    #263d35 0%,
+    #2f4a3f 14%,
+    #56705f 34%,
+    #9eaf9e 50%,
+    #b9a468 66%,
+    #c5a15d 82%,
+    #263d35 100%);
+  background-size: 300% 100%;
+  animation: headerColors 12s ease-in-out infinite;
+  box-shadow: 0 2px 15px rgba(0,0,0,.12);
 }
 
 .brand {
@@ -90,10 +101,12 @@ a {
 }
 
 .admin-link {
-  background: var(--green);
-  color: white !important;
+  background: var(--gold);
+  color: var(--green) !important;
+  font-weight: 700;
   padding: 9px 20px;
   border-radius: 25px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.18);
 }
 
 .menu-toggle {
@@ -101,8 +114,97 @@ a {
   border: none;
   background: transparent;
   font-size: 25px;
-  color: var(--green);
+  color: #ffffff;
   cursor: pointer;
+}
+
+/* Kilatan cahaya putih yang menyapu header (kanan <-> kiri) */
+.header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(100deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(255,255,255,.06) 45%,
+    rgba(255,255,255,.45) 50%,
+    rgba(255,255,255,.06) 55%,
+    transparent 62%,
+    transparent 100%);
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  animation: headerSheen 6s ease-in-out infinite;
+}
+
+/* Teks header menjadi putih agar terbaca di atas gradien */
+.header .brand strong {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.28);
+}
+
+.header .brand small {
+  color: rgba(255,255,255,.75);
+}
+
+/* Link navigasi putih hanya di desktop.
+   Di mobile, menu dropdown berlatar putih tetap memakai teks gelap. */
+@media (min-width: 769px) {
+  .header .navigation a {
+    color: rgba(255,255,255,.92);
+  }
+
+  .header .navigation a:hover {
+    color: #ecd7a4;
+  }
+}
+
+@keyframes headerColors {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes headerSheen {
+  0% {
+    background-position: 0% 0%;
+  }
+
+  48% {
+    background-position: 100% 0%;
+  }
+
+  52% {
+    background-position: 100% 0%;
+  }
+
+  100% {
+    background-position: 0% 0%;
+  }
+}
+
+/* Hormati pengguna yang menonaktifkan animasi di sistemnya */
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .header::after {
+    animation: none;
+  }
+
+  .header {
+    background-position: 50% 50%;
+  }
+
+  .header::after {
+    opacity: 0;
+  }
 }
 
 /* HERO */
