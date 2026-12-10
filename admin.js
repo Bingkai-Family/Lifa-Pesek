@@ -1608,4 +1608,55 @@ if (appIconForm && appIconInput && btnSaveIcon) {
     appIconFile = appIconInput.files && appIconInput.files[0] ? appIconInput.files[0] : null;
     if (!appIconFile) {
       btnSaveIcon.disabled = true;
-      app
+      appIconPreview.hidden = true;
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      appIconImg.src = reader.result;
+      appIconPreview.hidden = false;
+    };
+    reader.readAsDataURL(appIconFile);
+    btnSaveIcon.disabled = false;
+    setAppIconStatus("Gambar siap. Klik \"Simpan Ikon\" untuk menyimpan.", "");
+  });
+
+  appIconForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!appIconFile) return;
+
+    btnSaveIcon.disabled = true;
+    setAppIconStatus("Memproses gambar & menyimpan...", "");
+
+    try {
+      const i192 = await makeIconDataUrl(appIconFile, 192);
+      const i512 = await makeIconDataUrl(appIconFile, 512);
+      const version = Date.now();
+
+      await set(ref(db, "appIcon"), {
+        "192": i192,
+        "512": i512,
+        meta: { v: version }
+      });
+
+      // Terapkan juga di halaman dashboard ini tanpa reload
+      const fav = document.querySelector('link[rel="icon"]');
+      if (fav) fav.href = i192;
+
+      setAppIconStatus(
+        "Ikon tersimpan! Favicon tab browser berubah di kunjungan berikutnya. " +
+        "Ikon di HP yang sudah terinstall lama menyusul saat install ulang.",
+        "success"
+      );
+    } catch (err) {
+      console.error("[AppIcon] Error:", err);
+      setAppIconStatus("Gagal menyimpan ikon: " + (err && err.message ? err.message : err), "error");
+      btnSaveIcon.disabled = false;
+    }
+  });
+
+  loadCurrentIcon();
+
+  console.log("BINGKAI FAMILY Dashboard: modul ikon aplikasi siap.");
+
+} // akhir pengaman if (appIconForm)
