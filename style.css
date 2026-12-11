@@ -1260,3 +1260,81 @@ a {
     font-size: 10px;
   }
 }
+
+/* ==========================================================
+   TAB TAMPILAN (Dashboard Admin) - Form Nama Keluarga
+   Dipakai di admin.html: kotak warna, pratinjau langsung.
+   ========================================================== */
+
+.fn-color-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.fn-color-row > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fn-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gen-form .fn-swatches .fn-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, .15);
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.gen-form .fn-swatches .fn-swatch:hover {
+  transform: scale(1.15);
+}
+
+.gen-form .fn-swatches .fn-swatch.active {
+  box-shadow: 0 0 0 2px var(--cream), 0 0 0 4px var(--gold);
+  transform: scale(1.1);
+}
+
+.fn-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.fn-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+}
+
+.fn-preview {
+  background: var(--green-light);
+  border: 1px dashed var(--sage);
+  border-radius: 10px;
+  padding: 28px 14px;
+  text-align: center;
+}
+
+.fn-preview .family-names {
+  margin: 0;
+}
+
+.fn-preview-hint {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
