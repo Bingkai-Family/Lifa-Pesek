@@ -12,6 +12,11 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="admin.css">
   <link rel="icon" href="assets/icon-192.png">
+
+  <!-- Font untuk pratinjau Nama Keluarga (tab Tampilan) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Playfair+Display:wght@600;700&family=Pacifico&family=Poppins:wght@500;600&display=swap">
 </head>
 <body>
 
@@ -67,6 +72,9 @@
     </button>
     <button type="button" class="tab-btn" data-tab="sejarah">
       📖 Sejarah
+    </button>
+        <button type="button" class="tab-btn" data-tab="tampilan">
+      🎨 Tampilan
     </button>
     <button type="button" class="tab-btn" data-tab="akun">
       ⚙️ Akun
@@ -380,8 +388,114 @@
 
   </div>
 
+      <!-- =================== TAMPILAN TAB =================== -->
+  <div class="tab-content" id="tab-tampilan" hidden>
+
+    <div class="gen-form-container">
+      <div class="gen-list-header">
+        <h3>💑 Nama Keluarga di Beranda</h3>
+      </div>
+      <form id="familyNamesForm" class="gen-form">
+
+        <div class="form-grid">
+          <label>
+            <span>Nama Suami *</span>
+            <input type="text" id="fnHusband" maxlength="40" placeholder="Rudi Hartono" required>
+          </label>
+          <label>
+            <span>Nama Istri *</span>
+            <input type="text" id="fnWife" maxlength="40" placeholder="Lifa Pesek" required>
+          </label>
+          <label>
+            <span>Simbol Tengah</span>
+            <select id="fnAmp">
+              <option value="&">&amp; (dan)</option>
+              <option value="dan">dan</option>
+              <option value="dengan">dengan</option>
+              <option value="♥">♥ (hati)</option>
+              <option value="❤">❤ (hati merah)</option>
+              <option value="✦">✦ (bintang)</option>
+              <option value="∞">∞ (selamanya)</option>
+              <option value="•">• (titik)</option>
+            </select>
+          </label>
+          <label>
+            <span>Susunan Teks</span>
+            <select id="fnLayout">
+              <option value="vertikal">Menurun — 3 baris</option>
+              <option value="mendatar">Sebaris — 1 baris</option>
+            </select>
+          </label>
+          <label>
+            <span>Gaya Huruf</span>
+            <select id="fnFont">
+              <option value="dancing">Dancing Script (aktif sekarang)</option>
+              <option value="vibes">Great Vibes</option>
+              <option value="playfair">Playfair Display</option>
+              <option value="pacifico">Pacifico</option>
+              <option value="poppins">Poppins</option>
+            </select>
+          </label>
+          <label>
+            <span>Ukuran Teks</span>
+            <select id="fnSize">
+              <option value="kecil">Kecil</option>
+              <option value="sedang">Sedang</option>
+              <option value="besar">Besar (aktif sekarang)</option>
+              <option value="sangatbesar">Sangat Besar</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="fn-color-row">
+          <span>Warna Nama Suami</span>
+          <div class="fn-swatches" id="swatchHusband"></div>
+        </div>
+
+        <div class="fn-color-row">
+          <span>Warna Simbol Tengah</span>
+          <div class="fn-swatches" id="swatchAmp"></div>
+        </div>
+
+        <div class="fn-color-row">
+          <span>Warna Nama Istri</span>
+          <div class="fn-swatches" id="swatchWife"></div>
+        </div>
+
+        <label class="full-width fn-toggle">
+          <input type="checkbox" id="fnVisible" checked>
+          Tampilkan nama keluarga di beranda
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" id="btnSaveFamilyNames" class="btn-primary">
+            Simpan Nama Keluarga
+          </button>
+        </div>
+
+        <div class="upload-status" id="familyNamesStatus" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <div class="gen-list-container">
+      <div class="gen-list-header">
+        <h3>👀 Pratinjau Langsung</h3>
+      </div>
+      <div class="fn-preview">
+        <p class="family-names fn-vertikal" id="fnPreview">
+          <span class="fn-h">Nama Suamimu</span>
+          <span class="amp">&amp;</span>
+          <span class="fn-w">Lifa Pesek</span>
+        </p>
+      </div>
+      <small class="fn-preview-hint">
+        Pratinjau ikut berubah begitu kamu mengubah form di atas — sebelum tombol Simpan ditekan.
+      </small>
+    </div>
+
+  </div>
+
   <!-- =================== AKUN TAB =================== -->
-  <div class="tab-content" id="tab-akun" hidden>
 
     <!-- Info Akun -->
     <div class="gen-list-container">
