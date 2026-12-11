@@ -1660,3 +1660,224 @@ if (appIconForm && appIconInput && btnSaveIcon) {
   console.log("BINGKAI FAMILY Dashboard: modul ikon aplikasi siap.");
 
 } // akhir pengaman if (appIconForm)
+
+/* ==========================================================
+   NAMA KELUARGA (tab Tampilan)
+   ----------------------------------------------------------
+   Menyimpan pengaturan teks "Suami & Istri" di beranda ke
+   Realtime Database node "familyNames".
+   Halaman beranda membacanya lewat blok "NAMA KELUARGA
+   DINAMIS" di script.js.
+
+   Ada 10 pengaturan yang bisa diubah bebas:
+     1. Nama Suami          6. Warna Nama Suami
+     2. Nama Istri          7. Warna Simbol Tengah
+     3. Simbol Tengah       8. Warna Nama Istri
+     4. Susunan Teks        9. Gaya Huruf
+     5. Ukuran Teks        10. Tampilkan / sembunyikan
+   ========================================================== */
+
+const fnHusbandInput  = document.getElementById("fnHusband");
+const fnWifeInput     = document.getElementById("fnWife");
+const fnAmpSelect     = document.getElementById("fnAmp");
+const fnLayoutSelect  = document.getElementById("fnLayout");
+const fnFontSelect    = document.getElementById("fnFont");
+const fnSizeSelect    = document.getElementById("fnSize");
+const fnVisibleCheck  = document.getElementById("fnVisible");
+const fnSwatchHusband = document.getElementById("swatchHusband");
+const fnSwatchAmp     = document.getElementById("swatchAmp");
+const fnSwatchWife    = document.getElementById("swatchWife");
+const fnForm          = document.getElementById("familyNamesForm");
+const fnPreviewEl     = document.getElementById("fnPreview");
+const fnSaveBtn       = document.getElementById("btnSaveFamilyNames");
+const fnStatus        = document.getElementById("familyNamesStatus");
+
+// Warna dasar yang bisa dipilih (3 warna aplikasi + 13 warna dasar)
+const FN_PALETTE = [
+  { hex: "#b23a3a", nama: "Merah aplikasi" },
+  { hex: "#c5a15d", nama: "Emas aplikasi" },
+  { hex: "#263d35", nama: "Hijau aplikasi" },
+  { hex: "#000000", nama: "Hitam" },
+  { hex: "#ffffff", nama: "Putih" },
+  { hex: "#6b7280", nama: "Abu-abu" },
+  { hex: "#ef4444", nama: "Merah" },
+  { hex: "#f97316", nama: "Oranye" },
+  { hex: "#eab308", nama: "Kuning" },
+  { hex: "#22c55e", nama: "Hijau" },
+  { hex: "#15803d", nama: "Hijau tua" },
+  { hex: "#3b82f6", nama: "Biru" },
+  { hex: "#1e3a8a", nama: "Biru navy" },
+  { hex: "#8b5cf6", nama: "Ungu" },
+  { hex: "#ec4899", nama: "Pink" },
+  { hex: "#92400e", nama: "Coklat" }
+];
+
+// Harus sama dengan FONT_MAP & SIZE_MAP di script.js
+const FN_FONT_MAP = {
+  dancing:  '"Dancing Script", cursive',
+  vibes:    '"Great Vibes", cursive',
+  playfair: '"Playfair Display", serif',
+  pacifico: '"Pacifico", cursive',
+  poppins:  '"Poppins", sans-serif'
+};
+
+const FN_SIZE_MAP = {
+  kecil:       "clamp(19px, 4.5vw, 28px)",
+  sedang:      "clamp(22px, 5vw, 33px)",
+  besar:       "clamp(25px, 6vw, 39px)",
+  sangatbesar: "clamp(31px, 7.5vw, 50px)"
+};
+
+// Warna terpilih (default = tampilan sekarang)
+let fnWarnaH = "#b23a3a";
+let fnWarnaA = "#c5a15d";
+let fnWarnaW = "#b23a3a";
+
+function setFnStatus(msg, type) {
+  if (!fnStatus) return;
+  fnStatus.textContent = msg;
+  fnStatus.className = "upload-status" + (type ? " " + type : "");
+}
+
+function hexValid(v) {
+  return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
+}
+
+// Bangun deretan kotak warna
+function buildSwatches(container, currentHex, onPick) {
+  if (!container) return;
+  container.innerHTML = "";
+  FN_PALETTE.forEach(function (c) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "fn-swatch" +
+      (c.hex.toLowerCase() === String(currentHex).toLowerCase() ? " active" : "");
+    btn.style.backgroundColor = c.hex;
+    btn.title = c.nama;
+    btn.setAttribute("aria-label", "Warna " + c.nama);
+    btn.addEventListener("click", function () {
+      container.querySelectorAll(".fn-swatch").forEach(function (b) {
+        b.classList.remove("active");
+      });
+      btn.classList.add("active");
+      onPick(c.hex);
+    });
+    container.appendChild(btn);
+  });
+}
+
+// Terapkan isi form ke kotak pratinjau (tanpa menyimpan)
+function updateFnPreview() {
+  if (!fnPreviewEl) return;
+  const h = fnPreviewEl.querySelector(".fn-h");
+  const a = fnPreviewEl.querySelector(".amp");
+  const w = fnPreviewEl.querySelector(".fn-w");
+
+  if (h) h.textContent = fnHusbandInput.value.trim() || "Nama Suamimu";
+  if (a) a.textContent = fnAmpSelect.value;
+  if (w) w.textContent = fnWifeInput.value.trim() || "Lifa Pesek";
+
+  fnPreviewEl.classList.toggle("fn-vertikal", fnLayoutSelect.value !== "mendatar");
+
+  fnPreviewEl.style.setProperty("--fn-h", fnWarnaH);
+  fnPreviewEl.style.setProperty("--fn-a", fnWarnaA);
+  fnPreviewEl.style.setProperty("--fn-w", fnWarnaW);
+
+  if (FN_FONT_MAP[fnFontSelect.value]) {
+    fnPreviewEl.style.setProperty("--fn-font", FN_FONT_MAP[fnFontSelect.value]);
+  }
+  if (FN_SIZE_MAP[fnSizeSelect.value]) {
+    fnPreviewEl.style.setProperty("--fn-size", FN_SIZE_MAP[fnSizeSelect.value]);
+  }
+}
+
+// Pengaman: kalau kartu belum ada di admin.html, lewati saja
+if (fnForm && fnHusbandInput && fnWifeInput && fnSaveBtn) {
+
+  // Kotak warna awal
+  buildSwatches(fnSwatchHusband, fnWarnaH, function (hex) { fnWarnaH = hex; updateFnPreview(); });
+  buildSwatches(fnSwatchAmp,     fnWarnaA, function (hex) { fnWarnaA = hex; updateFnPreview(); });
+  buildSwatches(fnSwatchWife,    fnWarnaW, function (hex) { fnWarnaW = hex; updateFnPreview(); });
+
+  // Muat pengaturan yang sudah tersimpan (kalau ada)
+  (async function loadFamilyNames() {
+    try {
+      const snap = await get(ref(db, "familyNames"));
+      if (snap.exists()) {
+        const v = snap.val();
+        if (typeof v.husband === "string") fnHusbandInput.value = v.husband;
+        if (typeof v.wife === "string") fnWifeInput.value = v.wife;
+        const opts = Array.from(fnAmpSelect.options).map(function (o) { return o.value; });
+        if (opts.indexOf(v.amp) !== -1) fnAmpSelect.value = v.amp;
+        if (v.layout === "vertikal" || v.layout === "mendatar") fnLayoutSelect.value = v.layout;
+        if (FN_FONT_MAP[v.font]) fnFontSelect.value = v.font;
+        if (FN_SIZE_MAP[v.size]) fnSizeSelect.value = v.size;
+        if (typeof v.visible === "boolean") fnVisibleCheck.checked = v.visible;
+        if (hexValid(v.colorHusband)) fnWarnaH = v.colorHusband;
+        if (hexValid(v.colorAmp))     fnWarnaA = v.colorAmp;
+        if (hexValid(v.colorWife))    fnWarnaW = v.colorWife;
+        // Kotak warna dibangun ulang sesuai warna tersimpan
+        buildSwatches(fnSwatchHusband, fnWarnaH, function (hex) { fnWarnaH = hex; updateFnPreview(); });
+        buildSwatches(fnSwatchAmp,     fnWarnaA, function (hex) { fnWarnaA = hex; updateFnPreview(); });
+        buildSwatches(fnSwatchWife,    fnWarnaW, function (hex) { fnWarnaW = hex; updateFnPreview(); });
+      }
+    } catch (err) {
+      console.warn("[FamilyNames] Gagal memuat pengaturan:", err);
+    }
+    updateFnPreview();
+  })();
+
+  // Pratinjau langsung saat form berubah
+  [fnHusbandInput, fnWifeInput, fnAmpSelect, fnLayoutSelect,
+   fnFontSelect, fnSizeSelect, fnVisibleCheck].forEach(function (el) {
+    el.addEventListener("input", updateFnPreview);
+    el.addEventListener("change", updateFnPreview);
+  });
+
+  // Simpan ke database
+  fnForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const husband = fnHusbandInput.value.trim();
+    const wife = fnWifeInput.value.trim();
+    if (!husband || !wife) {
+      setFnStatus("Nama suami dan nama istri wajib diisi.", "error");
+      return;
+    }
+
+    fnSaveBtn.disabled = true;
+    setFnStatus("Menyimpan...", "");
+
+    try {
+      await withTimeout(
+        set(ref(db, "familyNames"), {
+          husband: husband,
+          wife: wife,
+          amp: fnAmpSelect.value,
+          layout: fnLayoutSelect.value,
+          font: fnFontSelect.value,
+          size: fnSizeSelect.value,
+          colorHusband: fnWarnaH,
+          colorAmp: fnWarnaA,
+          colorWife: fnWarnaW,
+          visible: fnVisibleCheck.checked
+        }),
+        DB_TIMEOUT,
+        "Timeout menyimpan pengaturan."
+      );
+
+      setFnStatus(
+        "Tersimpan! Buka beranda lalu refresh (Ctrl+Shift+R) untuk melihat hasilnya.",
+        "success"
+      );
+    } catch (err) {
+      console.error("[FamilyNames] Error:", err);
+      setFnStatus("Gagal menyimpan: " + friendlyDbError(err), "error");
+    } finally {
+      fnSaveBtn.disabled = false;
+    }
+  });
+
+  console.log("BINGKAI FAMILY Dashboard: modul nama keluarga siap.");
+
+} // akhir pengaman if (fnForm)
