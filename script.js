@@ -453,3 +453,97 @@ if ("serviceWorker" in navigator) {
     console.warn("[AppIcon] Cek ikon dilewati:", err && err.message ? err.message : err);
   });
 })();
+
+/* ==========================================================
+   NAMA KELUARGA DINAMIS (bagian "Suami & Istri" di beranda)
+   ----------------------------------------------------------
+   Diatur dari Dashboard Admin > tab "Tampilan".
+   Data disimpan di Realtime Database node "familyNames"
+   dan dibaca lewat REST API (publik) — pola yang sama
+   dengan blok IKON DINAMIS di atas.
+   ========================================================== */
+
+(function () {
+  // Kalau suatu hari ganti project Firebase, ganti URL ini
+  var DB_BASE = "https://family-lifa-pesek-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+  // Hanya jalan di halaman yang punya elemen familyNames (index.html)
+  var el = document.getElementById("familyNames");
+  if (!el) return;
+
+  // Gaya huruf yang bisa dipilih di dashboard
+  var FONT_MAP = {
+    dancing:  '"Dancing Script", cursive',
+    vibes:    '"Great Vibes", cursive',
+    playfair: '"Playfair Display", serif',
+    pacifico: '"Pacifico", cursive',
+    poppins:  '"Poppins", sans-serif'
+  };
+
+  // Ukuran teks yang bisa dipilih di dashboard
+  var SIZE_MAP = {
+    kecil:       "clamp(19px, 4.5vw, 28px)",
+    sedang:      "clamp(22px, 5vw, 33px)",
+    besar:       "clamp(25px, 6vw, 39px)",
+    sangatbesar: "clamp(31px, 7.5vw, 50px)"
+  };
+
+  function adaTeks(v) {
+    return typeof v === "string" && v.trim() !== "";
+  }
+
+  function hexAman(v) {
+    return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null;
+  }
+
+  function applyFamilyNames(data) {
+    // Tampilkan / sembunyikan
+    if (data.visible === false) {
+      el.style.display = "none";
+      return;
+    }
+
+    var h = el.querySelector(".fn-h");
+    var a = el.querySelector(".amp");
+    var w = el.querySelector(".fn-w");
+    if (!h || !a || !w) return;
+
+    // Isi teks (kalau ada di database; kalau tidak, teks HTML lama dipakai)
+    if (adaTeks(data.husband)) h.textContent = data.husband.trim();
+    if (adaTeks(data.amp))     a.textContent = data.amp;
+    if (adaTeks(data.wife))    w.textContent = data.wife.trim();
+
+    // Susunan: "mendatar" (1 baris) atau "vertikal" (3 baris)
+    if (data.layout === "mendatar") {
+      el.classList.remove("fn-vertikal");
+    } else {
+      el.classList.add("fn-vertikal");
+    }
+
+    // Warna (hex yang sah saja)
+    var cH = hexAman(data.colorHusband);
+    var cA = hexAman(data.colorAmp);
+    var cW = hexAman(data.colorWife);
+    if (cH) el.style.setProperty("--fn-h", cH);
+    if (cA) el.style.setProperty("--fn-a", cA);
+    if (cW) el.style.setProperty("--fn-w", cW);
+
+    // Gaya huruf & ukuran
+    if (FONT_MAP[data.font]) el.style.setProperty("--fn-font", FONT_MAP[data.font]);
+    if (SIZE_MAP[data.size]) el.style.setProperty("--fn-size", SIZE_MAP[data.size]);
+
+    console.log("[FamilyNames] Nama keluarga diterapkan dari database");
+  }
+
+  // Baca pengaturan (publik, tanpa login)
+  fetch(DB_BASE + "/familyNames.json")
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (data && typeof data === "object") applyFamilyNames(data);
+    })
+    .catch(function (err) {
+      console.warn("[FamilyNames] Gagal memuat:", err && err.message ? err.message : err);
+    });
+
+  console.log("[FamilyNames] Modul nama keluarga siap");
+})();
