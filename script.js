@@ -399,6 +399,7 @@ if ("serviceWorker" in navigator) {
     // selalu pakai file manifest.json yang asli. Favicon tab & ikon
     // iOS tetap dinamis (dua blok di atas), itu aman.
     console.log("[AppIcon] Favicon dinamis dipasang (manifest tetap file asli)");
+  }
 
   async function checkLatest() {
     var metaRes = await fetch(DB_BASE + "/appIcon/meta.json");
