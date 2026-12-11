@@ -354,82 +354,14 @@ if ("serviceWorker" in navigator) {
   console.log("[Share] Share button siap");
 })();
 
-/* ==========================================================
-   IKON DINAMIS - Favicon dari Database
-   ----------------------------------------------------------
-   1. Pasang instan dari cache localStorage (tanpa fetch besar)
-   2. Cek versi terbaru via "appIcon/meta.json" (kecil, hemat kuota)
-   3. Terapkan ke: favicon tab browser & apple-touch-icon (iOS)
-   Catatan: manifest PWA sengaja TIDAK diganti-diganti (lihat
-   komentar di applyDynamicIcon) — dulu pernah diganti URL blob
-   dan itu membuat app rusak setelah uninstall + install ulang.
-   ========================================================== */
-
-(function () {
-  // Kalau suatu hari ganti project Firebase, ganti URL ini
-  var DB_BASE = "https://family-lifa-pesek-default-rtdb.asia-southeast1.firebasedatabase.app";
-  var CACHE_KEY = "bfAppIconCache";
-
-  function applyDynamicIcon(i192, i512) {
-    // Favicon tab browser
-    var fav = document.querySelector('link[rel="icon"]');
-    if (!fav) {
-      fav = document.createElement("link");
-      fav.rel = "icon";
-      document.head.appendChild(fav);
-    }
-    fav.href = i192;
-
-    // Ikon home screen iOS (sebisanya - iOS punya batasan sendiri)
-    var apple = document.querySelector('link[rel="apple-touch-icon"]');
-    if (!apple) {
-      apple = document.createElement("link");
-      apple.rel = "apple-touch-icon";
-      document.head.appendChild(apple);
-    }
-    apple.href = i192;
-
-    // PENTING (perbaikan bug "aplikasi berkedip setelah install ulang"):
-    // Kode lama di sini mengganti manifest PWA dengan URL Blob (blob:)
-    // supaya install baru dapat ikon baru. Itulah penyebab aplikasi
-    // rusak setelah uninstall + install ulang di Android: URL Blob
-    // MATI begitu halaman ditutup, jadi Chrome gagal membaca ulang
-    // manifest saat memperbarui WebAPK, dan aplikasi jadi berkedip /
-    // menampilkan beranda HP. Solusinya: manifest TIDAK diganti lagi —
-    // selalu pakai file manifest.json yang asli. Favicon tab & ikon
-    // iOS tetap dinamis (dua blok di atas), itu aman.
-    console.log("[AppIcon] Favicon dinamis dipasang (manifest tetap file asli)");
-  }
-
-  async function checkLatest() {
-    var metaRes = await fetch(DB_BASE + "/appIcon/meta.json");
-    var meta = await metaRes.json();
-    if (!meta || !meta.v) return;
-
-    var cached = null;
-    try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
-    if (cached && cached.v === meta.v) return;
-
-    var fullRes = await fetch(DB_BASE + "/appIcon.json");
-    var full = await fullRes.json();
-    if (full && full["192"] && full["512"]) {
-      var payload = { v: meta.v, i192: full["192"], i512: full["512"] };
-      localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
-      applyDynamicIcon(payload.i192, payload.i512);
-    }
-  }
-
-  // 1) Instan dari cache (favicon langsung pas, tanpa menunggu jaringan)
-  try {
-    var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-    if (cached && cached.i192 && cached.i512) applyDynamicIcon(cached.i192, cached.i512);
-  } catch (e) {}
-
-  // 2) Cek pembaruan di belakang (gagal = diam saja)
-  checkLatest().catch(function (err) {
-    console.warn("[AppIcon] Cek ikon dilewati:", err && err.message ? err.message : err);
-  });
-})();
+/* Catatan: fitur favicon dinamis dari database sudah DIHAPUS.
+   Alasan: ikon yang disimpan di database hanya mengubah favicon
+   tab browser, sedangkan ikon aplikasi ter-install tetap diambil
+   dari file GitHub — dua ikon berbeda membuat pengguna bingung.
+   Sekarang favicon tab, ikon iOS, dan ikon aplikasi sama-sama
+   dari file assets/icon-192.png & assets/icon-512.png di GitHub.
+   Cara menggantinya: upload manual kedua file itu di GitHub
+   (folder assets, nama harus sama persis), lalu commit. */
 
 /* ==========================================================
    NAMA KELUARGA DINAMIS (bagian "Suami & Istri" di beranda)
@@ -438,6 +370,14 @@ if ("serviceWorker" in navigator) {
    Data disimpan di Realtime Database node "familyNames"
    dan dibaca lewat REST API (publik) — pola yang sama
    dengan blok IKON DINAMIS di atas.
+
+   Index.html menyediakan struktur:
+     <p class="family-names" id="familyNames">
+       <span class="fn-h">Nama Suamimu</span>
+       <span class="amp">&amp;</span>
+       <span class="fn-w">Lifa Pesek</span>
+     </p>
+   Blok ini yang mengganti isinya sesuai pengaturan admin.
    ========================================================== */
 
 (function () {
@@ -457,7 +397,7 @@ if ("serviceWorker" in navigator) {
     poppins:  '"Poppins", sans-serif'
   };
 
-  // Ukuran teks yang bisa dipilih di dashboard
+ // Ukuran teks yang bisa dipilih di dashboard
   var SIZE_MAP = {
     kecil:       "clamp(19px, 4.5vw, 28px)",
     sedang:      "clamp(22px, 5vw, 33px)",
