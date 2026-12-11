@@ -355,14 +355,14 @@ if ("serviceWorker" in navigator) {
 })();
 
 /* ==========================================================
-   IKON DINAMIS - Favicon & Manifest PWA dari Database
+   IKON DINAMIS - Favicon dari Database
    ----------------------------------------------------------
    1. Pasang instan dari cache localStorage (tanpa fetch besar)
    2. Cek versi terbaru via "appIcon/meta.json" (kecil, hemat kuota)
-   3. Terapkan ke: favicon tab, apple-touch-icon (iOS),
-      dan manifest dinamis -> install BARU langsung dapat ikon baru
-   Catatan: HP yang SUDAH terinstall tetap memakai ikon lama
-   sampai di-install ulang / Android menyegarkan WebAPK-nya.
+   3. Terapkan ke: favicon tab browser & apple-touch-icon (iOS)
+   Catatan: manifest PWA sengaja TIDAK diganti-diganti (lihat
+   komentar di applyDynamicIcon) — dulu pernah diganti URL blob
+   dan itu membuat app rusak setelah uninstall + install ulang.
    ========================================================== */
 
 (function () {
@@ -389,40 +389,16 @@ if ("serviceWorker" in navigator) {
     }
     apple.href = i192;
 
-    // Manifest dinamis: install BARU langsung dapat ikon baru.
-    // start_url & scope ABSOLUT, tanpa "id" - supaya identitas
-    // aplikasi yang sudah terinstall tidak berubah/dobel.
-    var baseDir = location.origin + location.pathname.replace(/[^/]*$/, "");
-    var manifest = {
-      name: "BINGKAI FAMILY",
-      short_name: "Bingkai Family",
-      description: "Satu Keluarga, Sejuta Kenangan.",
-      start_url: baseDir,
-      scope: baseDir,
-      display: "standalone",
-      orientation: "portrait",
-      background_color: "#faf8f1",
-      theme_color: "#263d35",
-      lang: "id",
-      categories: ["lifestyle", "social"],
-      icons: [
-        { src: i192, sizes: "192x192", type: "image/png", purpose: "any" },
-        { src: i192, sizes: "192x192", type: "image/png", purpose: "maskable" },
-        { src: i512, sizes: "512x512", type: "image/png", purpose: "any" },
-        { src: i512, sizes: "512x512", type: "image/png", purpose: "maskable" }
-      ]
-    };
-
-    var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-    var mLink = document.querySelector('link[rel="manifest"]');
-    if (!mLink) {
-      mLink = document.createElement("link");
-      mLink.rel = "manifest";
-      document.head.appendChild(mLink);
-    }
-    mLink.href = URL.createObjectURL(blob);
-    console.log("[AppIcon] Favicon & manifest dinamis dipasang");
-  }
+    // PENTING (perbaikan bug "aplikasi berkedip setelah install ulang"):
+    // Kode lama di sini mengganti manifest PWA dengan URL Blob (blob:)
+    // supaya install baru dapat ikon baru. Itulah penyebab aplikasi
+    // rusak setelah uninstall + install ulang di Android: URL Blob
+    // MATI begitu halaman ditutup, jadi Chrome gagal membaca ulang
+    // manifest saat memperbarui WebAPK, dan aplikasi jadi berkedip /
+    // menampilkan beranda HP. Solusinya: manifest TIDAK diganti lagi —
+    // selalu pakai file manifest.json yang asli. Favicon tab & ikon
+    // iOS tetap dinamis (dua blok di atas), itu aman.
+    console.log("[AppIcon] Favicon dinamis dipasang (manifest tetap file asli)");
 
   async function checkLatest() {
     var metaRes = await fetch(DB_BASE + "/appIcon/meta.json");
