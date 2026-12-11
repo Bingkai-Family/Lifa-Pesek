@@ -373,17 +373,44 @@ a {
   font-size: 14px;
 }
 
-/* Nama suami & istri - font script khusus */
-.welcome-section .family-names {
-  font-family: "Dancing Script", cursive;
-  font-size: clamp(25px, 6vw, 39px);
-  color: var(--red);
+/* Nama suami & istri - DIATUR DARI DASHBOARD ADMIN (tab Tampilan).
+   Warna, font, dan ukuran dikirim script.js lewat CSS variable --fn-...
+   Nilai di bawah ini hanya tampilan awal sebelum data database terbaca. */
+.welcome-section .family-names,
+.fn-preview .family-names {
+  --fn-h: var(--red);
+  --fn-a: var(--gold);
+  --fn-w: var(--red);
+  --fn-font: "Dancing Script", cursive;
+  --fn-size: clamp(25px, 6vw, 39px);
+  font-family: var(--fn-font);
+  font-size: var(--fn-size);
   margin: 4px 0 18px;
   line-height: 1.3;
 }
 
-.welcome-section .family-names .amp {
-  color: var(--gold);
+.welcome-section .family-names .fn-h,
+.fn-preview .family-names .fn-h {
+  color: var(--fn-h);
+}
+
+.welcome-section .family-names .amp,
+.fn-preview .family-names .amp {
+  color: var(--fn-a);
+}
+
+.welcome-section .family-names .fn-w,
+.fn-preview .family-names .fn-w {
+  color: var(--fn-w);
+}
+
+/* Susunan menurun: nama suami / simbol / nama istri (3 baris) */
+.welcome-section .family-names.fn-vertikal,
+.fn-preview .family-names.fn-vertikal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }
 
 /* FAMILY TREE */
