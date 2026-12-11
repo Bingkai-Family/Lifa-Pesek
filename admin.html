@@ -73,7 +73,7 @@
     <button type="button" class="tab-btn" data-tab="sejarah">
       📖 Sejarah
     </button>
-        <button type="button" class="tab-btn" data-tab="tampilan">
+    <button type="button" class="tab-btn" data-tab="tampilan">
       🎨 Tampilan
     </button>
     <button type="button" class="tab-btn" data-tab="akun">
@@ -388,7 +388,7 @@
 
   </div>
 
-      <!-- =================== TAMPILAN TAB =================== -->
+  <!-- =================== TAMPILAN TAB =================== -->
   <div class="tab-content" id="tab-tampilan" hidden>
 
     <div class="gen-form-container">
@@ -496,6 +496,7 @@
   </div>
 
   <!-- =================== AKUN TAB =================== -->
+  <div class="tab-content" id="tab-akun" hidden>
 
     <!-- Info Akun -->
     <div class="gen-list-container">
@@ -512,28 +513,6 @@
           <small id="currentUid">—</small>
         </div>
       </div>
-    </div>
-
-            <!-- Ikon Aplikasi -->
-    <div class="gen-form-container">
-      <div class="gen-list-header">
-        <h3>📱 Ikon Aplikasi (Favicon &amp; PWA)</h3>
-      </div>
-      <form id="appIconForm" class="gen-form">
-        <label class="full-width">
-          <span>Pilih gambar ikon baru</span>
-          <input type="file" id="appIconInput" accept="image/*">
-          <small>Gambar kotak/persegi disarankan &mdash; otomatis dipotong dari tengah &amp; dibuat versi 192px + 512px</small>
-        </label>
-        <div id="appIconPreview" hidden>
-          <img id="appIconImg" alt="Pratinjau ikon" style="width:96px;height:96px;border-radius:12px;display:block;margin-bottom:6px;box-shadow:0 2px 10px rgba(0,0,0,.15)">
-          <small>Pratinjau</small>
-        </div>
-        <div class="form-actions">
-          <button type="submit" id="btnSaveIcon" class="btn-primary" disabled>Simpan Ikon</button>
-        </div>
-        <div class="upload-status" id="appIconStatus" role="status" aria-live="polite"></div>
-      </form>
     </div>
 
     <!-- Ubah Password -->
