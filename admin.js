@@ -494,10 +494,10 @@ function setUploadStatus(msg, type) {
  */
 function friendlyDbError(err) {
   const msg = err.message || String(err);
-  if (/permission denied/i.test(msg)) {
-    return "Permission denied. Salin rules dari README-FIREBASE.md " +
-      "ke Realtime Database > Rules, lalu Publish.";
-  }
+     if (/permission denied/i.test(msg)) {
+    return "Permission denied. Akun Anda tidak diizinkan menulis. " +
+      "Pastikan email di Rules (.write) sama persis dengan email login admin.";
+     }
   if (/network|fetch|connection/i.test(msg)) {
     return "Gangguan jaringan. Periksa koneksi internet.";
   }
